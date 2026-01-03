@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Devil Tier Testing</title>
+
+<style>
+:root {
+    --bg: url("wallpaperflare.com_wallpaper (5).jpg");
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    overflow: hidden;
+}
+
+/* 🔥 Animated Background */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 30% 40%, rgba(255,0,0,0.25), transparent 45%),
+        radial-gradient(circle at 70% 60%, rgba(255,0,0,0.18), transparent 50%),
+        var(--bg);
+    background-size: cover;
+    background-position: center;
+    animation: pulse 8s ease-in-out infinite;
+    z-index: -2;
+}
+
+@keyframes pulse {
+    0%,100% { filter: brightness(0.9) contrast(1.1); }
+    50% { filter: brightness(1.05) contrast(1.25); }
+}
+
+/* 🔥 Glass Container */
+.container {
+    width: 460px;
+    padding: 28px;
+    border-radius: 20px;
+    position: relative;
+
+    background:
+        linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+        var(--bg);
+    background-size: cover;
+    background-position: center;
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    box-shadow:
+        0 30px 70px rgba(0,0,0,0.7),
+        0 0 40px rgba(255,0,0,0.35),
+        inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+/* 😈 Title */
+.title {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+
+    background: linear-gradient(90deg,#ff0000,#ff4d4d,#ff0000);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    text-shadow:
+        0 0 20px rgba(255,0,0,0.9),
+        0 0 35px rgba(255,0,0,0.6);
+}
+
+/* ✨ Inputs */
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+
+    border: 1px solid rgba(255,255,255,0.25);
+    outline: none;
+
+    backdrop-filter: blur(6px);
+}
+
+textarea { height: 90px; }
+
+::placeholder {
+    color: rgba(255,255,255,0.75);
+}
+
+/* 🔘 Button */
+button {
+    width: 100%;
+    padding: 13px;
+    font-size: 16px;
+    font-weight: 700;
+
+    background: linear-gradient(135deg,#8b0000,#ff0000,#ff4d4d);
+    color: white;
+
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.6),
+        0 0 20px rgba(255,0,0,0.5);
+
+    transition: transform 0.2s;
+}
+
+button:hover {
+    transform: scale(1.04);
+}
+
+/* 📄 Result */
+.result {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 14px;
+
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(8px);
+
+    white-space: pre-line;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="title"> DEVIL TIER TESTING</div>
+
+    <input id="testedUser" placeholder="Tested User (@Player)">
+    <input id="testerUser" placeholder="Tester (@Tester)">
+    <input id="pvpType" placeholder="PvP Type (Sword, Crystal)">
+
+    <textarea id="roundsInput" placeholder="Rounds
+W 44
+L 8
+W 23"></textarea>
+
+    <textarea id="comment" placeholder="Comments (optional)"></textarea>
+
+    <button onclick="calculate()">Evaluate</button>
+
+    <div class="result" id="output" style="display:none;"></div>
+</div>
+
+<script>
+function calculate() {
+    const testedUser = testedUser.value.trim();
+    const testerUser = testerUser.value.trim();
+    const pvpType = pvpType.value.trim();
+    const comment = comment.value.trim();
+    const lines = roundsInput.value.trim().split("\n");
+
+    if (!testedUser || !testerUser || !pvpType) {
+        alert("Fill all required fields");
+        return;
+    }
+
+    let values = [], wins = 0, losses = 0, rounds = [];
+
+    lines.forEach(l => {
+        let [t,n] = l.trim().split(/\s+/);
+        n = Number(n);
+        if (!isNaN(n)) {
+            if (t.toUpperCase() === "W") {
+                values.push(n); wins++; rounds.push(`W ${n}`);
+            } else if (t.toUpperCase() === "L") {
+                values.push(-n); losses++; rounds.push(`L ${n}`);
+            }
+        }
+    });
+
+    if (!values.length) return;
+
+    const avg = values.reduce((a,b)=>a+b,0)/values.length;
+    const tier = getTier(avg);
+
+    output.textContent =
+`Congrats ${testedUser} You got ${tier} ${pvpType}
+Score: ${wins}-${losses}
+
+${rounds.join("\n")}
+
+Comments: ${comment || "None"}
+Tester: ${testerUser}`;
+
+    output.style.display = "block";
+}
+
+function getTier(avg) {
+    if (avg < 0) {
+        const a = Math.abs(avg);
+        if (a > 30) return "HT1";
+        if (a >= 20) return "LT1";
+        return "HT2";
+    }
+    if (avg < 10) return "LT2";
+    if (avg < 20) return "HT3";
+    if (avg < 30) return "LT3";
+    if (avg < 35) return "HT4";
+    if (avg < 40) return "LT4";
+    if (avg < 50) return "HT5";
+    if (avg < 60) return "LT5";
+    if (avg < 70) return "HT6";
+    return "LT6";
+}
+</script>
+
+</body>
+</html>
